@@ -53,7 +53,7 @@ The **Help** button shows a built-in reference with all colors and rules.
 
 - Input files must be UTF-8 (UTF-8 with BOM is also accepted).
 - The tokenizer is a small hand-written scanner (regex + a two-state
-  automaton for triple-quoted strings), not a full Python parser вЂ”
+  automaton for triple-quoted strings), not a full Python parser -
   it is meant for plain scripts and course-work style sources.
 - Escaping of `&`, `<`, `>` is handled before the text is embedded into
   the document XML.
