@@ -1,67 +1,114 @@
-# py2docx_gui
+# py2docx
 
-A tiny desktop tool that converts Python source files (`.py`) into Word
-documents (`.docx`) with dark-theme syntax highlighting. Written in pure
-Python with no third-party dependencies, only the standard library
-(`os`, `re`, `zipfile`, `tkinter`).
+A small tool that converts `.py` source files into `.docx` documents with
+syntax highlighting. Pure standard Python, no third-party libraries.
+The document styling mimics a dark IDE theme: dark line background, Consolas
+10 pt, colored tokens and a gray line number on each line.
 
-## What it does
+Two versions are included:
 
-- Opens a simple GUI (tkinter) where you pick one or more `.py` files.
-- Converts each file into a `.docx` styled like a code listing:
-  dark background (`2B2B23`), Consolas 10 pt, grey line numbers with a tab,
-  and per-token colors: code `E8E6D3`, operators `B8B8AA`, strings `99C663`,
-  numbers `E06C60`, keywords `E59A4E`, full-line comments in green italic
-  `A9C46C`.
-- Builds the `.docx` from scratch as a minimal OOXML zip
-  (`[Content_Types].xml`, `_rels/.rels`, `word/document.xml`) with no
-  `python-docx` or other libraries needed.
-- Runs a **self-check** before delivering the result: the text of the
-  produced document is compared to the source line by line; if even one
-  character differs, the file is deleted and an error is reported.
-  
+- **py2docx_gui.py** - GUI application built on tkinter;
+- **py2docx_cli.py** - command-line version for batch processing and
+  automation.
+
+Both versions share the same conversion core:
+
+`read_source -> tokenize_source -> build_docx -> verify_docx`
+
+## Features
+
+- GUI on tkinter (pick files, clear the list, create documents, help dialog).
+- Dark styling: background `2B2B23`, Consolas 10 pt, line numbers in
+  `8A8A7A` with a tab stop, code `E8E6D3`, operators `B8B8AA`, strings
+  `99C663`, numbers `E06C60`, keywords `E59A4E`, full comments in `A9C46C`
+  italic; trailing comments after code are colored as ordinary code.
+- Minimal OOXML assembly: the `.docx` is built as a plain ZIP with only
+  three parts (`[Content_Types].xml`, `_rels/.rels`, `word/document.xml`),
+  no third-party libraries such as python-docx.
+- Self-check before delivery: the produced document is re-opened and its
+  text is compared character-by-character with the source; on any mismatch
+  the file is deleted and an error is reported.
+- No restrictions on the source contents: any valid UTF-8 Python file is
+  converted (classes, lambdas, etc. are fine).
+- Input is read as UTF-8; a leading BOM is tolerated.
+
 ## Requirements
 
-- Python 3.x with tkinter (on Windows and macOS it ships with Python;
-  on Debian/Ubuntu: `sudo apt install python3-tk`).
+- Python 3 (the CLI version needs nothing beyond the standard library).
+- For the GUI version: tkinter. On Debian/Ubuntu install it with:
+
+```bash
+sudo apt install python3-tk
+```
 
 ## Usage
 
-Run the script:
+### GUI version
 
 ```bash
 python py2docx_gui.py
 ```
 
-Then in the window:
+Steps in the interface:
 
 1. Click **Pick files...** and select one or more `.py` files.
 2. Click **Create docx**.
-3. For a single file the app asks where to save the document;
-   for multiple files it writes `name_styled.docx` next to each source.
+3. For a single file the program asks where to save the document; for
+   several files it saves `name_styled.docx` next to each source.
+4. The **Help** button shows a short reference.
 
-Example output for the script itself (dark code listing with line numbers):
+### CLI version
 
-| Input              | Output                        |
-|--------------------|-------------------------------|
-| `main.py`          | `main_styled.docx`            |
-| `utils.py`, `cli.py` | `utils_styled.docx`, `cli_styled.docx` |
+```bash
+# one file -> saves file_styled.docx next to the source
+python py2docx_cli.py file.py
 
-The **Help** button shows a built-in reference with all colors and rules.
+# explicit output path
+python py2docx_cli.py file.py -o out.docx
+
+# several files -> one document next to each source
+python py2docx_cli.py a.py b.py c.py
+
+# several files -> save all documents into an existing folder
+python py2docx_cli.py a.py b.py -o ./docx_out
+```
+
+Output is line-by-line:
+
+```text
+OK  file.py -> file_styled.docx
+FAIL file.py: the file is not UTF-8 encoded
+```
+
+- Successful lines go to stdout, error lines go to stderr, so the streams
+  do not mix when redirected to a log.
+- Exit codes: `0` - all files converted, `1` - at least one error,
+  `2` - usage error (missing arguments, or `-o` with several files that
+  is not an existing folder).
+
+Example of chaining in a shell script:
+
+```bash
+python py2docx_cli.py src/*.py -o ./docx_out || echo "conversion failed"
+```
+
+| Input | Command | Output |
+|---|---|---|
+| `main.py` | `python py2docx_cli.py main.py` | `main_styled.docx` next to the source |
+| `a.py`, `b.py` | `python py2docx_cli.py a.py b.py` | `a_styled.docx`, `b_styled.docx` |
+| `a.py`, `b.py` | `python py2docx_cli.py a.py b.py -o out/` | both documents inside `out/` |
 
 ## Notes
 
-- Input files must be UTF-8 (UTF-8 with BOM is also accepted).
-- The tokenizer is a small hand-written scanner (regex + a two-state
-  automaton for triple-quoted strings), not a full Python parser -
-  it is meant for plain scripts and course-work style sources.
-- Escaping of `&`, `<`, `>` is handled before the text is embedded into
-  the document XML.
+- The tokenizer is a hand-written per-line scanner, not a full parser;
+  it correctly tracks triple-quoted strings across lines but does not
+  attempt to be a complete Python grammar.
+- XML special characters (`&`, `<`, `>`) are escaped inside text runs.
 
 ## License
 
-This project is released under the MIT License вЂ” see the
-[LICENSE](LICENSE) file.
+This project is distributed under the MIT License - see the
+[LICENSE](LICENSE) file for details.
 
 ```
 MIT License
@@ -85,3 +132,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
