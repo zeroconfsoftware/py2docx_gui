@@ -1,4 +1,4 @@
-# py2docx
+# py2docx_gui
 
 A tiny desktop tool that converts Python source files (`.py`) into Word
 documents (`.docx`) with dark-theme syntax highlighting. Written in pure
