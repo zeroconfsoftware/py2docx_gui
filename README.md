@@ -14,7 +14,7 @@ Python with no third-party dependencies, only the standard library
   numbers `E06C60`, keywords `E59A4E`, full-line comments in green italic
   `A9C46C`.
 - Builds the `.docx` from scratch as a minimal OOXML zip
-  (`[Content_Types].xml`, `_rels/.rels`, `word/document.xml`) вЂ” no
+  (`[Content_Types].xml`, `_rels/.rels`, `word/document.xml`) with no
   `python-docx` or other libraries needed.
 - Runs a **self-check** before delivering the result: the text of the
   produced document is compared to the source line by line; if even one
