@@ -2,7 +2,7 @@
 
 A tiny desktop tool that converts Python source files (`.py`) into Word
 documents (`.docx`) with dark-theme syntax highlighting. Written in pure
-Python вЂ” no third-party dependencies, only the standard library
+Python with no third-party dependencies, only the standard library
 (`os`, `re`, `zipfile`, `tkinter`).
 
 ## What it does
