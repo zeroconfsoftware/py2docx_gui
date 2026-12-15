@@ -1,4 +1,4 @@
-# py2docx
+# py2docx_gui, py2docx_cli
 
 A small tool that converts `.py` source files into `.docx` documents with
 syntax highlighting. Pure standard Python, no third-party libraries.
